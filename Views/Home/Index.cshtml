@@ -1,0 +1,130 @@
+﻿@model AzureCrate.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="ac-card">
+    <div class="ac-card-header">
+        <div class="ac-card-title">Blob Explorer</div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge-ac">@Model.AccountName</span>
+        </div>
+    </div>
+
+    <div class="ac-card-body">
+        <div class="explorer-grid">
+            <div class="explorer-left">
+                @if (!Model.Containers.Any())
+                {
+                    <div class="text-muted-2">No containers found.</div>
+                }
+                else
+                {
+                    <ul class="ac-tree list-unstyled m-0">
+                        @for (var i = 0; i < Model.Containers.Count; i++)
+                        {
+                            var c = Model.Containers[i];
+                            var collapseId = $"c_{i}";
+                            <li class="ac-tree-item">
+                                <div class="ac-tree-row" data-bs-toggle="collapse" data-bs-target="#@collapseId" role="button" aria-expanded="true" aria-controls="@collapseId">
+                                    <i class="bi bi-folder2-open me-2 text-accent"></i>
+                                    <span class="ac-tree-name">@c.Name</span>
+                                    <span class="ms-auto badge-count">@c.Blobs.Count</span>
+                                    <i class="bi bi-chevron-down ms-2 caret"></i>
+                                </div>
+
+                                <div id="@collapseId" class="collapse show">
+                                    <ul class="list-unstyled ms-4 mt-2">
+                                        @foreach (var b in c.Blobs)
+                                        {
+                                            var viewUrl = Url.Action("ViewFile", "Blob", new { name = b.Name, containerName = c.Name })!;
+                                            <li class="ac-tree-blob d-flex align-items-start gap-3 blob-row"
+                                                data-name="@b.Name"
+                                                data-meta="@b.Title"
+                                                data-container="@c.Name"
+                                                data-url="@b.PreviewUrl"
+                                                data-view="@viewUrl"
+                                                data-isimg="@(b.IsImage ? "1" : "0")">
+                                                <i class="bi bi-file-earmark text-muted-2 mt-1"></i>
+                                                <div class="blob-info">
+                                                    <span class="blob-file">@b.Name</span>
+                                                    @if (!string.IsNullOrWhiteSpace(b.Title))
+                                                    {
+                                                        <div class="blob-meta">@b.Title</div>
+                                                    }
+                                                </div>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="explorer-right" id="previewPane">
+                <div class="preview-empty text-muted-2">Select a blob to preview</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function(){
+          document.querySelectorAll('.ac-tree-row').forEach(r => {
+            const caret = r.querySelector('.caret');
+            const targetId = r.getAttribute('data-bs-target');
+            const el = document.querySelector(targetId);
+            if (!caret || !el) return;
+            el.addEventListener('show.bs.collapse', () => caret.classList.remove('rot'));
+            el.addEventListener('hide.bs.collapse', () => caret.classList.add('rot'));
+          });
+
+          const pane = document.getElementById('previewPane');
+
+          document.querySelectorAll('.blob-row').forEach(row => {
+            row.addEventListener('click', () => {
+              document.querySelectorAll('.blob-row.active').forEach(x=>x.classList.remove('active'));
+              row.classList.add('active');
+
+              const name = row.dataset.name;
+              const meta = row.dataset.meta || "";
+              const container = row.dataset.container;
+              const previewUrl = row.dataset.url;
+              const viewUrl = row.dataset.view;
+              const isImg = row.dataset.isimg === "1";
+
+              pane.innerHTML = `
+                <div class="preview-card">
+                  <div class="preview-head">
+                    <div>
+                      <div class="preview-name">${name}</div>
+                      ${meta ? `<div class="preview-meta">${meta}</div>` : ``}
+                      <div class="preview-sub text-muted-2">${container}</div>
+                    </div>
+                    <div class="preview-actions">
+                      <a class="btn btn-ghost btn-sm" href="${viewUrl}" target="_blank" title="Open"><i class="bi bi-box-arrow-up-right"></i></a>
+                      <button class="btn btn-ghost btn-sm" title="Copy link" onclick="navigator.clipboard.writeText('${previewUrl}')"><i class="bi bi-clipboard"></i></button>
+                      <a class="btn btn-ghost btn-sm" href="${previewUrl}" download title="Download"><i class="bi bi-download"></i></a>
+                      <form method="post" action="/Blob/DeleteFile" class="d-inline" onsubmit="return confirm('Delete blob ${name}?');">
+                        <input type="hidden" name="name" value="${name}"/>
+                        <input type="hidden" name="containerName" value="${container}"/>
+                        <button class="btn btn-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                      </form>
+                    </div>
+                  </div>
+                  <div class="preview-body ${isImg ? 'img' : 'file'}">
+                    ${isImg ? `<img src="${previewUrl}" alt="${name}" />`
+                            : `<div class="file-icon"><i class="bi bi-file-earmark-text"></i></div>
+                               <div class="text-muted-2 small mt-2">No inline preview. Use Open/Download.</div>`}
+                  </div>
+                </div>
+              `;
+              pane.classList.add('show');
+            });
+          });
+        })();
+    </script>
+}

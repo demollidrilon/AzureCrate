@@ -1,0 +1,26 @@
+﻿@model AzureCrate.Models.Container
+@{
+    ViewData["Title"] = "Create Container";
+}
+
+<div class="ac-card">
+    <div class="ac-card-header">
+        <div class="ac-card-title">Create Container</div>
+        <a class="btn btn-ghost" asp-action="Index"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+    <div class="ac-card-body">
+        <form asp-action="Create" method="post" class="row g-3">
+            <div class="col-12 col-md-6">
+                <label asp-for="Name" class="form-label">Name</label>
+                <input asp-for="Name" class="form-control" autocomplete="off">
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-accent"><i class="bi bi-check2-circle"></i> Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

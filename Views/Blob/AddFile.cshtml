@@ -1,0 +1,35 @@
+﻿@model AzureCrate.Models.Blob
+@{
+    var container = Context.Request.Query["containerName"].ToString(); ViewData["Title"] = "Add File";
+}
+
+<form method="post" asp-action="AddFile" enctype="multipart/form-data">
+    <input type="hidden" name="containerName" value="@container" />
+    <div class="ac-card">
+        <div class="ac-card-header">
+            <div class="ac-card-title">Add Item to Blob</div>
+            <a class="btn btn-ghost" asp-controller="Blob" asp-action="Manage" asp-route-containerName="@container">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+        <div class="ac-card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Title</label>
+                    <input asp-for="Title" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Comments</label>
+                    <input asp-for="Comment" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Upload Blob</label>
+                    <input type="file" class="form-control" name="file" />
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-accent"><i class="bi bi-cloud-arrow-up"></i> Add</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

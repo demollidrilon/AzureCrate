@@ -1,0 +1,42 @@
+﻿@model List<string>
+@{
+    ViewData["Title"] = "Containers";
+}
+
+<div class="ac-card">
+    <div class="ac-card-header">
+        <div class="ac-card-title">Category List</div>
+        <a class="btn btn-accent" asp-action="Create"><i class="bi bi-plus"></i> Create</a>
+    </div>
+    <div class="ac-card-body">
+        @if (Model?.Any() == true)
+        {
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Container Name</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var name in Model)
+                    {
+                        <tr>
+                            <td>@name</td>
+                            <td class="text-end">
+                                <a class="btn btn-ghost me-2" asp-controller="Blob" asp-action="Manage" asp-route-containerName="@name">
+                                    <i class="bi bi-sliders"></i> Manage
+                                </a>
+                                <form asp-action="Delete" asp-route-containerName="@name" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete container @name?');">
+                                    <button class="btn btn-danger"><i class="bi bi-trash"></i> Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="text-muted-2">No containers yet.</div>
+        }
+    </div>
+</div>
